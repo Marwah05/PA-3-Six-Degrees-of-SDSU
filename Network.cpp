@@ -53,11 +53,19 @@ int Network::indexOf(const std::string& name) const {
 // TODO 6: make people_ an array of MAX_PEOPLE pointers, all nullptr.
 // graph_ needs room for MAX_PEOPLE vertices.
 Network::Network() : people_(nullptr), graph_(MAX_PEOPLE) {
+    people_ = new Person*[MAX_PEOPLE];
+    for (int i = 0; i < MAX_PEOPLE; i++) {
+        people_[i] = nullptr;
+    }
 }
 
 // TODO 7: free every Person and the people_ array.
 // (graph_ and index_ clean up after themselves.)
 Network::~Network() {
+    for (int i = 0; i < MAX_PEOPLE; i++) {
+        delete people_[i];
+    }
+    delete[] people_;
 }
 
 // TODO 8: open the network file and build the network.
@@ -77,7 +85,61 @@ Network::~Network() {
 //       Error: unknown line: <line>
 //   - Return false right after printing any error. Return true at the end.
 bool Network::load(const std::string& fileName) {
-    return false;
+    std::ifstream in(fileName);
+    if (!in.is_open()) {
+        std::cout << "Error: could not open file " << fileName << std::endl;
+        return false;
+    }
+
+    std::string line;
+    while (nextLine(in, line)) {
+        std::string kind;
+        std::string rest;
+        splitFirst(line, kind, rest);
+
+        if (kind == "PERSON") {
+            std::string name;
+            std::string bio;
+            splitFirst(rest, name, bio);
+            if (name.empty()) {
+                std::cout << "Error: unknown line: " << line << std::endl;
+                return false;
+            }
+            if (index_.count(name) > 0) {
+                std::cout << "Error: " << name << " is listed twice." << std::endl;
+                return false;
+            }
+            int v = graph_.addVertex();
+            if (v < 0) {
+                return false;
+            }
+            people_[v]= new Person(name, bio);
+            index_[name] = v;
+        } else if (kind == "FRIENDS") {
+            std::string nameA;
+            std::string nameB;
+            splitFirst(rest, nameA, nameB);
+
+            int a = indexOf(nameA);
+            if (a < 0) {
+                std::cout << "Error: " << nameA << " is not in the network." << std::endl;
+                return false;
+            }
+            int b = indexOf(nameB);
+            if (b < 0) {
+                std::cout << "Error: " << nameB << " is not in the network." << std::endl;
+                return false;
+            }
+            if (!graph_.addEdge(a, b)) {
+                std::cout << "Error: bad friendship " << nameA << " " << nameB << "." << std::endl;
+                return false;
+            }
+        } else {
+            std::cout << "Error: unkown line: " << line << std::endl;
+            return false;
+        }
+    }
+    return true;
 }
 
 // ===================== SEARCHING =====================
@@ -89,6 +151,29 @@ bool Network::load(const std::string& fileName) {
 //   - Use Queue<int>. enqueue(new int(v)). Every pointer you dequeue, you delete.
 //   - Visit neighbors in the order neighbors() gives them.
 void Network::bfs(int start, int* parent, int* dist) const {
+    int n = graph_.numVertices();
+    for (int i = 0; i < n; i++) {
+        dist[i] = -1;
+        parent[i] = -1;
+    }
+    Queue<int> q;
+    dist[start] = 0;
+    q.enqueue(new int(start));
+
+    while (!q.isEmpty()) {
+        int* ptr = q.dequeue();
+        int u = *ptr;
+        delete ptr;
+
+        for (Node<int>* current = graph_.neighbors(u); current != nullptr; current = current->next) {
+            int v = *(current->data);
+            if (dist[v] == -1) {
+                dist[v] = dist[u] + 1;
+                parent[v] = u;
+                q.enqueue(new int(v));
+            }
+        }
+    }
 }
 
 // TODO 10: print how a and b are connected.
@@ -103,6 +188,51 @@ void Network::bfs(int start, int* parent, int* dist) const {
 //       Path: <a> -> <name> -> ... -> <b>
 //   Hint: parent[] walks the path BACKWARD, from b to a.
 void Network::degreesOfSeparation(const std::string& a, const std::string& b) const {
+    int start = indexOf(a);
+    if (start < 0) {
+        std::cout << "Error: " << a << " is not in the network." << std::endl;
+        return;
+    }
+    int goal = indexOf(b);
+    if (goal < 0) {
+        std::cout << "Error: " << b << " is not in the network." << std::endl;
+        return;
+    }
+    if (start == goal) {
+        std::cout << "That is the same person." << std::endl;
+        return;
+    }
+
+    int n = graph_.numVertices();
+    int* parent = new int[n];
+    int* dist = new int[n];
+    bfs(start, parent, dist);
+
+    if (dist[goal] < 0) {
+        std::cout << a << " and " << b << " are not connected." << std::endl;
+    } else {
+        int steps = dist[goal];
+        int* path = new int[steps + 1];
+        int current = goal;
+        for (int i = steps; i >= 0; i--) {
+            path[i] = current;
+            current = parent[current];
+        }
+
+        std::cout << "Degrees of separation: " << steps << std::endl;
+        std::cout << "Path: ";
+        for (int i = 0; i <= steps; i++) {
+            std::cout << people_[path[i]]->getName();
+            if (i < steps) {
+                std::cout << " -> ";
+            }
+        }
+        std::cout << std::endl;
+
+        delete[] path;
+    }
+    delete[] parent;
+    delete[] dist;
 }
 
 // TODO 11: suggest new friends for name: friends of friends who are not
@@ -117,7 +247,48 @@ void Network::degreesOfSeparation(const std::string& a, const std::string& b) co
 //     If there are none, print:
 //         (none)
 void Network::suggestFriends(const std::string& name) const {
-}
+    int person = indexOf(name);
+    if (person < 0) {
+        std::cout << "Error: " << name << " is not in the network." << std::endl;
+        return;
+    }
+
+    int n = graph_.numVertices();
+    bool* isDirectFriend = new bool[n];
+    int* mutualCount = new int[n];
+    for (int i = 0; i < n; i++) {
+        isDirectFriend[i] = false;
+        mutualCount[i] = 0;
+    }
+        for (Node<int>* current = graph_.neighbors(person); current != nullptr; current = current->next) {
+            isDirectFriend[*(current->data)] = true;
+        }
+
+        for (Node<int>* current = graph_.neighbors(person); current != nullptr; current = current->next) {
+            int friendVertex = *(current->data);
+            for (Node<int>* fof = graph_.neighbors(friendVertex); fof != nullptr; fof = fof->next) {
+                int candidate = *(fof->data);
+                if (candidate != person && !isDirectFriend[candidate]) {
+                    mutualCount[candidate]++;
+                }
+            }
+        }
+
+        std::cout << "Friend suggestions for " << name << ":" << std::endl;
+        bool foundAny = false;
+        for (int v = 0; v < n; v++) {
+            if (mutualCount[v] > 0) {
+                std::cout << "  " << people_[v]->getName() << " (" << mutualCount[v] << " mutual)" << std::endl;
+                foundAny = true;
+            }
+        }
+        if (!foundAny) {
+            std::cout << "  (none)" << std::endl;
+        }
+
+        delete[] isDirectFriend;
+        delete[] mutualCount;
+    }
 
 // ===================== GROUPS =====================
 
@@ -125,6 +296,13 @@ void Network::suggestFriends(const std::string& name) const {
 //   - Must be recursive.
 //   - group[w] is 0 if w has not been given a group yet.
 void Network::markGroup(int v, int* group, int groupNumber) const {
+    group[v] = groupNumber;
+    for (Node<int>* current = graph_.neighbors(v); current != nullptr; current = current->next) {
+        int w = *(current->data);
+        if (group[w] == 0) {
+            markGroup(w, group, groupNumber);
+        }
+    }
 }
 
 // TODO 13: print every friend group.
@@ -136,6 +314,43 @@ void Network::markGroup(int v, int* group, int groupNumber) const {
 //       Group <g> (<size>): <name>, <name>, ...
 //     with names in vertex order.
 void Network::friendGroups() const {
+    int n = graph_.numVertices();
+    int* group = new int[n];
+    for (int i = 0; i < n; i++) {
+        group[i] = 0;
+    }
+
+    int groupCount = 0;
+    for (int v = 0; v < n; v++) {
+        if (group[v] == 0) {
+            groupCount++;
+            markGroup(v, group, groupCount);
+        }
+    }
+
+    std::cout << "Friend groups: " << groupCount << std::endl;
+    for (int g = 1; g <= groupCount; g++) {
+        int size = 0;
+        for (int v = 0; v < n; v++) {
+            if (group[v] == g) {
+                size++;
+            }
+        }
+
+        std::cout << "Group " << g << " (" << size << "): ";
+        bool printedFirst = false;
+        for (int v = 0; v < n; v++) {
+            if (group[v] == g) {
+                if (printedFirst) {
+                    std::cout << ", ";
+                }
+                std::cout << people_[v]->getName();
+                printedFirst = true;
+            }
+        }
+        std::cout << std::endl;
+    }
+    delete[] group;
 }
 
 // ===================== STATS =====================
@@ -159,5 +374,33 @@ void Network::printStats() const {
 
 // EXTRA CREDIT. Replace the line below. See the assignment PDF, Section 9.
 void Network::hashReport() const {
-    std::cout << "Extra credit not done." << std::endl;
+    std::size_t bucketCount = index_.bucket_count();
+    std::cout << "Names: " << index_.size() << std::endl;
+    std::cout << "Buckets: " << bucketCount << std::endl;
+    std::cout << "Load factor: " << index_.load_factor() << std::endl;
+
+    std::size_t longestChain = 0;
+    int n = graph_.numVertices();
+
+    for (std::size_t b = 0; b < bucketCount; b++) {
+        std::size_t chainSize = index_.bucket_size(b);
+        if (chainSize > longestChain) {
+            longestChain = chainSize;
+        }
+        if (chainSize > 0) {
+            std::cout << "Bucket " << b << ": ";
+            for (std::size_t i = 0; i < chainSize; i++) {
+                std::cout << "#";
+            }
+            for (int v = 0; v < n; v++) {
+                const std::string& personName = people_[v]->getName();
+                if (index_.count(personName) > 0 && index_.bucket(personName) == b) {
+                    std::cout << " " << personName;
+                }
+            }
+            std::cout << std::endl;
+        }
+    }
+
+    std::cout << "Longest chain: " << longestChain << std::endl;
 }
