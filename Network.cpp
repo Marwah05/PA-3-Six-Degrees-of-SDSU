@@ -39,13 +39,24 @@ void Network::splitFirst(const std::string& line, std::string& first, std::strin
     rest = line.substr(space + 1);
 }
 
+// made to conver lowercase and upper case to the same so that
+// Ava = AVA = AvA = aVA etc.
+static std::string toLower(const std::string& s) {
+    std::string out = s;
+    for (int i = 0; i < (int)out.size(); i++) {
+        out[i] = (char)std::tolower((unsigned char)out[i]);
+    }
+    return out;
+}
+
 // The vertex number for name, or -1 if name is not in the network.
 // Uses count and at, not [], because [] would ADD name if it is missing.
 int Network::indexOf(const std::string& name) const {
-    if (index_.count(name) == 0) {
+    std::string key = toLower(name);
+    if (index_.count(key) == 0) {
         return -1;
     }
-    return index_.at(name);
+    return index_.at(key);
 }
 
 // ===================== SETUP =====================
