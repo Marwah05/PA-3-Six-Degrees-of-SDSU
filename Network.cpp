@@ -374,33 +374,34 @@ void Network::printStats() const {
 
 // EXTRA CREDIT. Replace the line below. See the assignment PDF, Section 9.
 void Network::hashReport() const {
-    std::size_t bucketCount = index_.bucket_count();
+    int n = graph_.numVertices();
+    int buckets = (int)index_.bucket_count();
+
     std::cout << "Names: " << index_.size() << std::endl;
-    std::cout << "Buckets: " << bucketCount << std::endl;
+    std::cout << "Buckets: " << buckets << std::endl;
     std::cout << "Load factor: " << index_.load_factor() << std::endl;
 
-    std::size_t longestChain = 0;
-    int n = graph_.numVertices();
-
-    for (std::size_t b = 0; b < bucketCount; b++) {
-        std::size_t chainSize = index_.bucket_size(b);
-        if (chainSize > longestChain) {
-            longestChain = chainSize;
+    int longest = 0;
+    for (int b = 0; b < buckets; b++) {
+        int size = (int)index_.bucket_size(b);
+        if (size == 0) {
+            continue;   // only print buckets that are not empty
         }
-        if (chainSize > 0) {
-            std::cout << "Bucket " << b << ": ";
-            for (std::size_t i = 0; i < chainSize; i++) {
-                std::cout << "#";
-            }
-            for (int v = 0; v < n; v++) {
-                const std::string& personName = people_[v]->getName();
-                if (index_.count(personName) > 0 && index_.bucket(personName) == b) {
-                    std::cout << " " << personName;
-                }
-            }
-            std::cout << std::endl;
+        if (size > longest) {
+            longest = size;
         }
+        std::cout << "Bucket " << b << ": ";
+        for (int i = 0; i < size; i++) {
+            std::cout << "#";
+        }
+        // Names in vertex order: walk the people and keep the ones that hash to bucket b.
+        for (int v = 0; v < n; v++) {
+            std::string name = people_[v]->getName();
+            if (index_.count(name) > 0 && (int)index_.bucket(name) == b) {
+                std::cout << " " << name;
+            }
+        }
+        std::cout << std::endl;
     }
-
-    std::cout << "Longest chain: " << longestChain << std::endl;
+    std::cout << "Longest chain: " << longest << std::endl;
 }
