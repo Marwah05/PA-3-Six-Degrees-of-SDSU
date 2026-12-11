@@ -66,4 +66,43 @@ What personally surprised me was the stats saying Joseph has most friends (3), e
 also have 3 friends, and Jonnas actually has 4 friends. Because it checks in order and stops when a new person isn't 
 strictly greater, it only shows Joseph instead of noting who else is tied at 3 or that Jonnas has more. I was also slightly 
 surprised at how a 10-person group could still have fairly short hops between people. Hopping from Mark to Luna only 
-took 4 hops due to friendships like Jonnas-Joseph and Ivan-Lilly cutting across the group
+took 4 hops due to friendships like Jonnas-Joseph and Ivan-Lilly cutting across the group.
+Hash Report:
+sdsu_network.txt:
+   Names: 17
+   Buckets: 29
+   Load factor: 0.586207
+   Bucket 2: ## Dani Ivan
+   Bucket 5: ## Ben Eli
+   Bucket 6: # Gus
+   Bucket 7: # Omar
+   Bucket 11: # Kai
+   Bucket 15: ## Hana Priya
+   Bucket 16: ### Fatima Jade Nia
+   Bucket 17: ## Ava Milo
+   Bucket 21: # Luz
+   Bucket 26: # Cruz
+   Bucket 27: # Quinn
+   Longest chain: 3
+
+my_network.txt:
+Names: 16
+Buckets: 29
+Load factor: 0.551724
+Bucket 1: # Lilly
+Bucket 2: # Ivan
+Bucket 4: # Nora
+Bucket 9: # Annabel
+Bucket 10: # Mark
+Bucket 11: ## Marcus Sam
+Bucket 15: ## Theo Leo
+Bucket 16: # Maria
+Bucket 17: ## Joseph Jared
+Bucket 23: ## Luna Elliana
+Bucket 26: ## Jonnas Chloe
+Longest chain: 2
+
+For the experiment I made a copy of my_network file and kept adding PERSON lines one at a time and rerunning the program.
+The bucket count stayed at 29 until I added the 30th name. The output was 29 names, 29 buckets, load factor 1.0, then 
+after that it output 30 names, 59 buckets, load factor 0.508475. It took 13 extra PERSON lines before the bucket count 
+actually changed.
