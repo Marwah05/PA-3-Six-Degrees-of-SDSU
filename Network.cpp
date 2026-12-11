@@ -116,7 +116,8 @@ bool Network::load(const std::string& fileName) {
                 std::cout << "Error: unknown line: " << line << std::endl;
                 return false;
             }
-            if (index_.count(name) > 0) {
+            std::string key = toLower(name);
+            if (index_.count(key) > 0) {
                 std::cout << "Error: " << name << " is listed twice." << std::endl;
                 return false;
             }
@@ -146,7 +147,7 @@ bool Network::load(const std::string& fileName) {
                 return false;
             }
         } else {
-            std::cout << "Error: unkown line: " << line << std::endl;
+            std::cout << "Error: unknown line: " << line << std::endl;
             return false;
         }
     }
@@ -408,7 +409,8 @@ void Network::hashReport() const {
         // Names in vertex order: walk the people and keep the ones that hash to bucket b.
         for (int v = 0; v < n; v++) {
             std::string name = people_[v]->getName();
-            if (index_.count(name) > 0 && (int)index_.bucket(name) == b) {
+            std::string key =toLower(name);
+            if (index_.count(key) > 0 && (int)index_.bucket(key) == b) {
                 std::cout << " " << name;
             }
         }
