@@ -1,1 +1,33 @@
-PERSON Me Replace this file with YOUR network. See Section 10 of the assignment.
+PERSON Mark Evil little creation
+PERSON Joseph Loves honey
+PERSON Lilly Always has a soft voice
+PERSON Marcus Loves hugs
+PERSON Luna Has 2 black cats
+PERSON Jared has 3 huskies
+PERSON Annabel has 2 cats
+PERSON Elliana owns a katana
+PERSON Ivan Knows a shortcut to every building
+PERSON Jonnas Hates physical touch
+PERSON Nora Always carries iced coffee
+PERSON Theo Never loses his keys
+PERSON Maria Knows every movie quote
+PERSON Sam Sleeps through alarms
+PERSON Chloe Bakes sourdough bread
+PERSON Leo Collects vintage trinkets
+
+FRIENDS Mark Joseph
+FRIENDS Mark Lilly
+FRIENDS Marcus Lilly
+FRIENDS Ivan Jonnas
+FRIENDS Jonnas Annabel
+FRIENDS Jared Luna
+FRIENDS Jared Marcus
+FRIENDS Ivan Lilly
+FRIENDS Jonnas Joseph
+FRIENDS Annabel Elliana
+FRIENDS Elliana Jared
+FRIENDS Marcus Joseph
+FRIENDS Nora Theo
+FRIENDS Theo Maria
+FRIENDS Sam Chloe
+FRIENDS Chloe Leo
