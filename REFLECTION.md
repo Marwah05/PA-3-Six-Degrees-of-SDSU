@@ -62,31 +62,8 @@ I ran all three features on my new network. Degrees of separation came out to: M
 Jared->Luna), while Mark and Nora are not even connected. Friend suggestions: Mark gets Marcus, Ivan, and Jonnas, since 
 each one of them has at least 1 mutual friend with Mark. Nora gets Maria with 1 mutual friend (Theo), and Sam gets Leo with also 
 1 mutual friend (Chloe). Friend groups are 3 groups, sizes 10, 3, and 3.
-What personally surprised me was the stats saying Joseph has most friends (3), even though Lilly, Marcus, Jared, and 
-Jonnas also have 3 friends. The program only shows the first one it hits, so it hides a five-way tie for my network for 
-who has most friends. I was also slightly surprised at how big groups could still have fairly short hops between one person 
-to another. Hopping from Mark to Luna only took 4 hops due to friendships like Jonnas-Joseph and Ivan-Lilly even though 
-the group is 10 people long.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+What personally surprised me was the stats saying Joseph has most friends (3), even though Lilly, Marcus, and Jared 
+also have 3 friends, and Jonnas actually has 4 friends. Because it checks in order and stops when a new person isn't 
+strictly greater, it only shows Joseph instead of noting who else is tied at 3 or that Jonnas has more. I was also slightly 
+surprised at how a 10-person group could still have fairly short hops between people. Hopping from Mark to Luna only 
+took 4 hops due to friendships like Jonnas-Joseph and Ivan-Lilly cutting across the group
