@@ -59,31 +59,31 @@ My network has 16 characters and 16 friendships. Ten of them are a big main grou
 Annabel, Elliana, Ivan, and Jonnas). The other group consists of three (Nora, Theo, and Maria), and the last group is
 a group of three (Sam, Chloe, and Leo).
 I ran all three features on my new network. Degrees of separation came out to: Mark to Luna is 4 steps (Mark->Lilly->Marcus->
-Jared->Luna), while Mark and Nora are not even connected. Friend suggestions: Mark gets Marcus, Ivan, and Jonnas, since 
-each one of them has at least 1 mutual friend with Mark. Nora gets Maria with 1 mutual friend (Theo), and Sam gets Leo with also 
-1 mutual friend (Chloe). Friend groups are 3 groups, sizes 10, 3, and 3.
+Jared->Luna), while Mark and Nora are not even connected. Friend suggestions: Mark gets Marcus (because of 2 mutual), while 
+Ivan and Jonnas since each one of them has at least 1 mutual friend with Mark. Nora gets Maria with 1 mutual friend (Theo),
+and Sam gets Leo with also 1 mutual friend (Chloe). Friend groups are 3 groups, sizes 10, 3, and 3.
 What personally surprised me was the stats saying Joseph has most friends (3), even though Lilly, Marcus, and Jared 
-also have 3 friends, and Jonnas actually has 4 friends. Because it checks in order and stops when a new person isn't 
-strictly greater, it only shows Joseph instead of noting who else is tied at 3 or that Jonnas has more. I was also slightly 
-surprised at how a 10-person group could still have fairly short hops between people. Hopping from Mark to Luna only 
-took 4 hops due to friendships like Jonnas-Joseph and Ivan-Lilly cutting across the group.
+also have 3 friends. Because it checks in order and stops when a new person isn't strictly greater, it only shows 
+Joseph instead of noting who else is tied at 3. I was also slightly surprised at how a 
+10-person group could still have fairly short hops between people. Hopping from Mark to Luna only took 4 hops due to 
+friendships like Jonnas-Joseph and Ivan-Lilly cutting across the group.
 Hash Report:
 sdsu_network.txt:
-   Names: 17
-   Buckets: 29
-   Load factor: 0.586207
-   Bucket 2: ## Dani Ivan
-   Bucket 5: ## Ben Eli
-   Bucket 6: # Gus
-   Bucket 7: # Omar
-   Bucket 11: # Kai
-   Bucket 15: ## Hana Priya
-   Bucket 16: ### Fatima Jade Nia
-   Bucket 17: ## Ava Milo
-   Bucket 21: # Luz
-   Bucket 26: # Cruz
-   Bucket 27: # Quinn
-   Longest chain: 3
+Names: 17
+Buckets: 29
+Load factor: 0.586207
+Bucket 2: ## Dani Ivan
+Bucket 5: ## Ben Eli
+Bucket 6: # Gus
+Bucket 7: # Omar
+Bucket 11: # Kai
+Bucket 15: ## Hana Priya
+Bucket 16: ### Fatima Jade Nia
+Bucket 17: ## Ava Milo
+Bucket 21: # Luz
+Bucket 26: # Cruz
+Bucket 27: # Quinn
+Longest chain: 3
 
 my_network.txt:
 Names: 16
@@ -104,5 +104,8 @@ Longest chain: 2
 
 For the experiment I made a copy of my_network file and kept adding PERSON lines one at a time and rerunning the program.
 The bucket count stayed at 29 until I added the 30th name. The output was 29 names, 29 buckets, load factor 1.0, then 
-after that it output 30 names, 59 buckets, load factor 0.508475. It took 13 extra PERSON lines before the bucket count 
-actually changed.
+after that it output 30 names, 59 buckets, load factor 0.508475. It took 14 extra PERSON lines before the bucket count 
+actually changed. This is because once it was at 29 names and 29 buckets, the load factor was at 1.0. Once I added the 30th 
+name it would tip it over and rehash, making it create another bucket array, almost double the original (59). This means 
+that the previous names move to the new 59 bucket away, dropping the load factor down to 0.508 since there's 30 names spread 
+over 59 buckets.
